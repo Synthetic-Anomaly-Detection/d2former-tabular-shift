@@ -1,0 +1,31 @@
+#!/bin/bash
+#SBATCH -A PROJECT-ACCOUNT
+#SBATCH --partition=cluster
+#SBATCH --job-name=ctga_sdn_pc
+#SBATCH --output=/dev/null
+#SBATCH --error=/dev/null
+#SBATCH --time=24:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=anonymous@example.com
+
+set -euo pipefail
+module purge || true
+export PATH="${HOME}/.conda/envs/pytorch_env/bin:$PATH"
+export LD_LIBRARY_PATH="${HOME}/.conda/envs/pytorch_env/lib:${LD_LIBRARY_PATH:-}"
+export PYTHONUNBUFFERED=1
+export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
+mkdir -p "$MPLCONFIGDIR"
+
+cd "${PROJECT_ROOT}/0508/SDN/Generator/CTGAN"
+mkdir -p logs/job_${SLURM_JOB_ID}
+exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
+
+mkdir -p output_perclass
+
+python ${PROJECT_ROOT}/0508/_shared_generator_src/ctgan_perclass.py  --data ${PROJECT_ROOT}/0508/SDN/data/SimplePreprocess_dataset_sdn.csv  --output ${PROJECT_ROOT}/0508/SDN/Generator/CTGAN/output_perclass/synthetic_sdn_ctgan_perclass.csv  --multiply_factor 1.0  --epochs 300 --batch_size 500 --no_sdv
+
+echo "Done: CTGAN per-class for SDN"
