@@ -16,7 +16,7 @@ set -uo pipefail
 export PATH="/path/to/env/bin:$PATH"
 export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1 MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
-REPO=/path/to/repo; R=$REPO/0508
+REPO=/path/to/repo; R=$REPO/core
 H=$REPO/extended/experiments/qpl_clip; SUB=$REPO/extended/fix_generation/trts_eval_subsets_fixed
 DSS=(APA SDN CICDDoS2019 CRCDDoS2022 BCCC); I=$SLURM_ARRAY_TASK_ID
 if [ $I -lt 15 ]; then SS=(42 43 44); S=${SS[$((I / 5))]}; DS=${DSS[$((I % 5))]}; V=d2former

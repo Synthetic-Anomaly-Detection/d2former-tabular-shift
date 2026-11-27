@@ -14,7 +14,7 @@ import datetime
 # canonical file -- the SAME file _shared_split_src/split_manifest.py uses
 # to build the shared train/val/test row-ID manifests, so row positions
 # here line up 1:1 with dataset_row_id.
-DATA_PATH = "/path/to/repo/0508/APA/data/APA-DDoS-Dataset.csv"
+DATA_PATH = "/path/to/repo/core/APA/data/APA-DDoS-Dataset.csv"
 # Also stale/inaccessible (same reason); disabled rather than pointed at a
 # guessed replacement -- feature-set alignment with the generator outputs
 # is an orthogonal concern to the split-manifest protocol change and

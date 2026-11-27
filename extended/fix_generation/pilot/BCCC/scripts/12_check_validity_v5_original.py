@@ -2,7 +2,7 @@
 12_check_validity_v5_original.py (BCCC)
 -------------------------------------------
 v5: constraint-validity check for the ORIGINAL, complete-real-dataset-fit
-generator outputs (0508/BCCC/Generator/*/output_*_perclass/*.csv) -- NOT
+generator outputs (core/BCCC/Generator/*/output_*_perclass/*.csv) -- NOT
 refit, reused as-is per the v5 spec. Explicitly NOT leakage-free (fit on
 the full real dataset, including rows now in the pilot's test partition)
 -- disclosed, not an oversight.
@@ -25,7 +25,7 @@ superseded by this one):
    *_iat_mean, bytes_rate, etc.) as raw untransformed quantities, e.g.
    packets_count up to several thousand, packets_iat_mean up to ~1.7e9.
    The current pipeline's real splits (BCCC_dev.csv etc.) are NOT raw --
-   they were produced by 0508/BCCC/data/preprocess_bccc_iat_fixed.py,
+   they were produced by core/BCCC/data/preprocess_bccc_iat_fixed.py,
    which applies np.log1p() to exactly the columns listed under
    "log1p_features" in its sibling bccc_iat_fixed_clean_meta.json (119
    columns, chosen by that script as: non-negative AND skew > 3.0 on the
@@ -61,7 +61,7 @@ bccc_iat_fixed_clean_meta.json / preprocess_bccc_iat_fixed.py verbatim
 the authoritative real-data preprocessing.
 
 New output paths throughout (generators_v5_original/); read-only access
-to the original Generator/ directories and to 0508/BCCC/data/.
+to the original Generator/ directories and to core/BCCC/data/.
 """
 import json
 from pathlib import Path
@@ -80,7 +80,7 @@ check_validity = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check_validity)
 validity_mask = check_validity.validity_mask
 
-ORIGINAL_ROOT = PILOT_ROOT.parent  # 0508/BCCC
+ORIGINAL_ROOT = PILOT_ROOT.parent  # core/BCCC
 DATA_DIR = ORIGINAL_ROOT / "data"
 
 UNIX_THRESH = 1_500_000_000

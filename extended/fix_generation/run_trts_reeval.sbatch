@@ -20,7 +20,7 @@ export PATH="/path/to/env/bin:$PATH"
 export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
 export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
-R=/path/to/repo/0508
+R=/path/to/repo/core
 REPO=/path/to/repo
 FIX=$REPO/extended/fix_generation
 SUBSET_TAG=${SUBSET_TAG:-fixed}

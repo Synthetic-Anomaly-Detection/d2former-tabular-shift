@@ -11,7 +11,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --array=0-9
 # Regenerate the dev-fit generators used by the provenance experiment (paper Tables 1-2).
-# Commands copied from 0508/<DS>/pilot_leakage_free/generators/<G>/run_*_devfit.sbatch.
+# Commands copied from core/<DS>/pilot_leakage_free/generators/<G>/run_*_devfit.sbatch.
 # Only differences: TabDiff/TabSyn use the patched ./src (no static-feature copying);
 # outputs go to ./pilot/<DS>/generators/... (originals were deleted and are not touched).
 set -euo pipefail
@@ -20,7 +20,7 @@ export PATH="/path/to/env/bin:$PATH"
 export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1
 export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
-R=/path/to/repo/0508
+R=/path/to/repo/core
 FIX=/path/to/repo/extended/fix_generation
 DSS=(APA BCCC); GS=(CTGAN TabDDPM TabDiff TabSyn TabbyFlow-OT)
 DS=${DSS[$((SLURM_ARRAY_TASK_ID / 5))]}; G=${GS[$((SLURM_ARRAY_TASK_ID % 5))]}

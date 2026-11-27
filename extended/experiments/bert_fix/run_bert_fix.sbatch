@@ -28,14 +28,14 @@ DSF=(APA APA SDN SDN CICDDoS2019 CICDDoS2019 CRCDDoS2022 CRCDDoS2022)
 N=${NAMES[$SLURM_ARRAY_TASK_ID]}; DS=${DSF[$SLURM_ARRAY_TASK_ID]}; D=$H/$N
 mkdir -p $D/logs; exec 1>>$D/logs/job_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}.out 2>>$D/logs/job_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}.err
 echo "=== $N ($DS) start $(date)"
-cd $D/src && export PYTHONPATH="$PWD:$REPO/0508/_shared_split_src:${PYTHONPATH:-}"  # src was copied out of 0508/, so its 6-levels-up path to _shared_split_src no longer resolves
+cd $D/src && export PYTHONPATH="$PWD:$REPO/core/_shared_split_src:${PYTHONPATH:-}"  # src was copied out of core/, so its 6-levels-up path to _shared_split_src no longer resolves
 python -u preprocess_tokenize.py || { echo "tokenize failed"; exit 1; }
 python -u -c "import train_val; train_val.main()" || { echo "train failed"; exit 1; }
 CKPT=$(ls -t $D/models/*/best_model_checkpoint.pt 2>/dev/null | head -1)
 [ -f "$CKPT" ] || { echo "no checkpoint"; exit 1; }
 echo "checkpoint: $CKPT"
 for TAG in original fixed; do
-  if [ $TAG = original ]; then SUB=$REPO/0508/_shared_split_src/trts_eval_subsets; else SUB=$REPO/extended/fix_generation/trts_eval_subsets_fixed; fi
+  if [ $TAG = original ]; then SUB=$REPO/core/_shared_split_src/trts_eval_subsets; else SUB=$REPO/extended/fix_generation/trts_eval_subsets_fixed; fi
   OUT=$D/eval_$TAG; mkdir -p $OUT
   python -u $H/eval_driver.py --dataset $DS --src_dir $D/src --checkpoint $CKPT \
     --synthetic_csvs $SUB/$DS/ctgan.csv $SUB/$DS/tabddpm.csv $SUB/$DS/tabdiff.csv $SUB/$DS/tabsyn.csv $SUB/$DS/tabbyflow.csv \

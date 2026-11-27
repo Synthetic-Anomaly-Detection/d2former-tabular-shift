@@ -13,7 +13,7 @@
 #
 # Regenerate TabDiff / TabSyn per-class synthetic data WITHOUT nearest-neighbour
 # copying of "static" features.
-# Identical to the original 0508/<DS>/Generator/<Gen>/run_*_perclass.sbatch
+# Identical to the original core/<DS>/Generator/<Gen>/run_*_perclass.sbatch
 # commands except: patched code in ./src, and outputs written under ./output.
 # Existing results are not touched.
 set -euo pipefail
@@ -24,7 +24,7 @@ export PYTHONUNBUFFERED=1
 export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
 
 FIX=/path/to/repo/extended/fix_generation
-D=/path/to/repo/0508
+D=/path/to/repo/core
 DATASETS=(APA SDN CICDDoS2019 CRCDDoS2022 BCCC)
 GENS=(tabdiff tabsyn)
 DS=${DATASETS[$((SLURM_ARRAY_TASK_ID / 2))]}

@@ -255,7 +255,7 @@ class TokenizedDataset(Dataset):
         _manifest_train_ids = _manifest_val_ids = _manifest_test_ids = None
         if _manifest_dataset is not None:
             # 6 levels up from .../<Dataset>/Detector/Bert-based/<run>_standardized/src/this_file.py
-            # to .../0508/, then into _shared_split_src -- verified exactly with a standalone
+            # to .../core/, then into _shared_split_src -- verified exactly with a standalone
             # dirname-chain check against this file's real path, not assumed.
             _p = os.path.abspath(__file__)
             for _ in range(6):

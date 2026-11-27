@@ -27,6 +27,6 @@ OUT=$H/eval_$TAG/$VAR/$DS/seed$SEED; mkdir -p $OUT
 exec 1>$OUT/log.out 2>$OUT/log.err
 echo "ds=$DS var=$VAR seed=$SEED model_dir=$MD"
 S=$SUBSET_ROOT/$DS
-python -u $REPO/0508/_shared_detector_src/final_eval_ft_transformer_standardized.py --model_dir $MD --dataset $DS \
+python -u $REPO/core/_shared_detector_src/final_eval_ft_transformer_standardized.py --model_dir $MD --dataset $DS \
   --synthetic $S/ctgan.csv $S/tabddpm.csv $S/tabdiff.csv $S/tabsyn.csv $S/tabbyflow.csv --output $OUT
 echo done

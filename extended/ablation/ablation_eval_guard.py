@@ -39,10 +39,10 @@ def _forbidden_prefixes():
         p.append(os.path.realpath(L.existing_full_output_dir(ds)))
         p.append(os.path.realpath(L.existing_full_eval_dir(ds)))
         p.append(os.path.realpath(os.path.join(
-            L.REPO, "0508", ds, "Detector", "FT-Transformer")))
+            L.REPO, "core", ds, "Detector", "FT-Transformer")))
         for fam in ("MLP", "TabTransformer"):
             p.append(os.path.realpath(os.path.join(
-                L.REPO, "0508", ds, "Detector", fam)))
+                L.REPO, "core", ds, "Detector", fam)))
     return p
 
 

@@ -29,7 +29,7 @@ for _ds in L.DATASETS:
     PROD_TREES.append(os.path.realpath(L.existing_full_eval_dir(_ds)))
     for _fam in ("MLP", "TabTransformer", "FT-Transformer"):
         PROD_TREES.append(os.path.realpath(os.path.join(
-            L.REPO, "0508", _ds, "Detector", _fam, "output_ft_transformer_standardized")))
+            L.REPO, "core", _ds, "Detector", _fam, "output_ft_transformer_standardized")))
 
 
 def main():

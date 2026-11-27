@@ -36,13 +36,13 @@ import sys
 import numpy as np
 import pandas as pd
 
-SPLIT_SRC = "/path/to/repo/0508/_shared_split_src"  # [fix] original split src for imports
+SPLIT_SRC = "/path/to/repo/core/_shared_split_src"  # [fix] original split src for imports
 SHARED_DET_SRC = os.path.join(os.path.dirname(SPLIT_SRC), "_shared_detector_src")
 if SHARED_DET_SRC not in sys.path:
     sys.path.insert(0, SHARED_DET_SRC)
 from detector_common import detect_label_col, normalize_numeric_labels  # noqa: E402
 
-GEN_ROOT = "/path/to/repo/0508"
+GEN_ROOT = "/path/to/repo/core"
 OUT_ROOT = "/path/to/repo/extended/fix_generation/trts_eval_subsets_fixed"  # [fix]
 
 DATASETS = {

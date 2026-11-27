@@ -1,0 +1,50 @@
+#!/bin/bash
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --job-name=feval_distil_cic_pc
+#SBATCH --output=/path/to/repo/core/CICDDoS2019/Detector/Bert-based/CIC_DistilBERTSE/models/final_eval_pc_%j.out
+#SBATCH --error=/path/to/repo/core/CICDDoS2019/Detector/Bert-based/CIC_DistilBERTSE/models/final_eval_pc_%j.err
+#SBATCH --time=12:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=0
+#SBATCH --gres=gpu:1
+
+set -e
+set -x
+
+SCRIPT_DIR="/path/to/repo/core/CICDDoS2019/Detector/Bert-based/CIC_DistilBERTSE"
+export PATH="/path/to/env/bin:$PATH"
+export LD_PRELOAD="/path/to/env/lib/libstdc++.so.6"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export TOKENIZERS_PARALLELISM=false
+
+cd "$SCRIPT_DIR"
+
+ROOT=/path/to/repo/core
+GEN=$ROOT/CICDDoS2019/Generator
+
+BEST_CHECKPOINT=$(find "$SCRIPT_DIR/models" -name "best_model_checkpoint.pt" | sort -V | tail -1)
+if [ -z "$BEST_CHECKPOINT" ]; then
+  BEST_CHECKPOINT=$(find "$SCRIPT_DIR/models" -path "*/distilbert_ddos_best/pytorch_model.bin" | sort -V | tail -1)
+fi
+if [ -z "$BEST_CHECKPOINT" ]; then echo "ERROR: No checkpoint found"; exit 1; fi
+echo "Checkpoint: $BEST_CHECKPOINT"
+
+mkdir -p "models/job_${SLURM_JOB_ID}/eval_perclass"
+
+# Note: CIC CTGAN perclass merged file not available; using 4 generators only.
+python -u ../../run_synthetic_eval.py \
+  --src_dir ./src \
+  --real_csv $ROOT/CICDDoS2019/data/CICDDoS2019_merged.csv \
+  --checkpoint "$BEST_CHECKPOINT" \
+  --output_dir "models/job_${SLURM_JOB_ID}/eval_perclass" \
+  --batch_size 128 \
+  --synthetic_csvs \
+    $GEN/TabDDPM/output_perclass/synthetic_cic_tabddpm_perclass.csv \
+    $GEN/TabSyn/output_perclass/synthetic_cic_tabsyn_perclass.csv \
+    $GEN/TabDiff/output_perclass/synthetic_cic_tabdiff_perclass.csv \
+    $GEN/TabbyFlow-OT/output_perclass/synthetic_cic_tabbyflow_perclass.csv
+
+echo "Done: CIC DistilBERT perclass synthetic eval"

@@ -11,7 +11,7 @@ Read-only w.r.t. everything else. Run once.
 import hashlib, json, os, sys, time
 import numpy as np
 
-SPLIT_SRC = "/path/to/repo/0508/_shared_split_src"
+SPLIT_SRC = "/path/to/repo/core/_shared_split_src"
 OUT = os.path.dirname(os.path.abspath(__file__))
 N = 500_000
 SEED42 = 42

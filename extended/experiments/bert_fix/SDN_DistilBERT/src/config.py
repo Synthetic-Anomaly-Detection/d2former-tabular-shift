@@ -6,12 +6,12 @@ from pathlib import Path
 
 # Data paths - resolve multiple candidate locations and allow override via env
 _candidates = [
-    Path("/path/to/storage/PythonProject/Adversarial/0508/SDN/Detector/Bert-based/data/dataset_sdn.csv"),
-    Path("/path/to/storage/PythonProject/Adversarial/0508/SDN/data/dataset_sdn.csv"),
+    Path("/path/to/repo/core/SDN/Detector/Bert-based/data/dataset_sdn.csv"),
+    Path("/path/to/repo/core/SDN/data/dataset_sdn.csv"),
     # STANDARDIZED PROTOCOL: the two external storage candidates above are inaccessible
     # from the cluster (stale the cluster paths) -- this is the actual canonical
     # file _shared_split_src/split_manifest.py uses.
-    Path("/path/to/repo/0508/SDN/data/dataset_sdn.csv"),
+    Path("/path/to/repo/core/SDN/data/dataset_sdn.csv"),
 ]
 
 _env_path = os.environ.get("SDN_DATA_PATH")
@@ -28,7 +28,7 @@ ALIGN_WITH_SYNTHETIC_REFERENCE = os.environ.get("SDN_ALIGN_SYNTHETIC_REFERENCE",
 SYNTHETIC_REFERENCE_CSV = (
     os.environ.get(
         "SDN_SYNTHETIC_CSV",
-        "/path/to/storage/PythonProject/Adversarial/0508/SDN/Generator/CTGAN/output_ctgan/synthetic_sdn_ctgan.csv",
+        "/path/to/repo/core/SDN/Generator/CTGAN/output_ctgan/synthetic_sdn_ctgan.csv",
     )
     if ALIGN_WITH_SYNTHETIC_REFERENCE
     else None

@@ -5,9 +5,9 @@ from pathlib import Path
 
 # Data paths - resolve multiple candidate locations and allow override via env
 _candidates = [
-    Path("/path/to/storage/PythonProject/Adversarial/0508/CICDDoS2019/Detector/Bert-based/data/CICDDoS2019_merged.csv"),
-    Path("/path/to/storage/PythonProject/Adversarial/0508/CICDDoS2019/data/CICDDoS2019_merged.csv"),
-    Path("/path/to/repo/0508/CICDDoS2019/data/CICDDoS2019_merged.csv"),
+    Path("/path/to/repo/core/CICDDoS2019/Detector/Bert-based/data/CICDDoS2019_merged.csv"),
+    Path("/path/to/repo/core/CICDDoS2019/data/CICDDoS2019_merged.csv"),
+    Path("/path/to/repo/core/CICDDoS2019/data/CICDDoS2019_merged.csv"),
 ]
 
 _env_path = os.environ.get("CIC_DATA_PATH")
@@ -22,8 +22,8 @@ else:
     DATA_PATH = str(_candidates[0])
 
 _synthetic_candidates = [
-    Path("/path/to/storage/PythonProject/Adversarial/0508/CICDDoS2019/Generator/CTGAN/output_ctgan/synthetic_cic_ctgan.csv"),
-    Path("/path/to/repo/0508/CICDDoS2019/Generator/CTGAN/output_ctgan/synthetic_cic_ctgan.csv"),
+    Path("/path/to/repo/core/CICDDoS2019/Generator/CTGAN/output_ctgan/synthetic_cic_ctgan.csv"),
+    Path("/path/to/repo/core/CICDDoS2019/Generator/CTGAN/output_ctgan/synthetic_cic_ctgan.csv"),
 ]
 
 _env_syn = os.environ.get("CIC_SYNTHETIC_REFERENCE_CSV")

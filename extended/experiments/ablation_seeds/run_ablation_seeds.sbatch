@@ -30,5 +30,5 @@ exec 1>$H/$VAR/$DS/seed$SEED/logs/train_${SLURM_ARRAY_JOB_ID}.out 2>$H/$VAR/$DS/
 ARGV=$(python -u resolve.py train-argv $CELL | python -c "
 import sys; a=sys.stdin.read().split(); i=a.index('--seed'); a[i+1]='$SEED'; j=a.index('--output'); a[j+1]='$OUT'; print(' '.join(a))")
 echo "cell=$CELL ds=$DS var=$VAR seed=$SEED"; echo "python train_ft_transformer.py $ARGV"; date
-eval "python -u $REPO/0508/_shared_detector_src/train_ft_transformer.py $ARGV"
+eval "python -u $REPO/core/_shared_detector_src/train_ft_transformer.py $ARGV"
 date; echo done

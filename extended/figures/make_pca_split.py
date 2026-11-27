@@ -16,10 +16,10 @@ from matplotlib.lines import Line2D
 
 R = Path("/path/to/repo")
 FIX = R / "extended/fix_generation/fidelity"
-OUT = R / "0508/paper_draft/v_dsn2027/figures"
+OUT = R / "core/paper_draft/v_dsn2027/figures"
 spec = importlib.util.spec_from_file_location("config", FIX / "config.py")
 cfg = importlib.util.module_from_spec(spec); spec.loader.exec_module(cfg); sys.modules["config"] = cfg
-sys.path.insert(0, str(R / "0508/generation_verification"))
+sys.path.insert(0, str(R / "core/generation_verification"))
 import plot_pca_tworegimes as pc
 from plot_fidelity import _kde2d, REAL_COLOR
 

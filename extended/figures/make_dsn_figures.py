@@ -21,7 +21,7 @@ R = Path("/path/to/repo")
 FID = R / "extended/fix_generation/fidelity/results/fidelity_results.csv"
 ORACLE = R / "extended/results/oracle_agreement.csv"
 PCA = R / "extended/fix_generation/fidelity/figures/cache_pca_two_regimes_fixed.npz"
-OUT = R / "0508/paper_draft/v_dsn2027/figures"; OUT.mkdir(exist_ok=True)
+OUT = R / "core/paper_draft/v_dsn2027/figures"; OUT.mkdir(exist_ok=True)
 
 # ---- shared style -------------------------------------------------------------
 TEXTW, COLW = 7.16, 3.5

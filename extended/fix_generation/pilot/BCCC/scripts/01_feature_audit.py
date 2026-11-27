@@ -3,7 +3,7 @@
 ----------------------------
 Part B: BCCC feature audit, before any training.
 
-BCCC's raw CSV (0508/BCCC/data/BCCC_merged_iat_fixed_clean.csv, 243 cols)
+BCCC's raw CSV (core/BCCC/data/BCCC_merged_iat_fixed_clean.csv, 243 cols)
 ships with BOTH a pre-mapped 3-class `label` column (Benign/Attack/
 Suspicious) AND a 26-subtype `activity` column that maps 1:1 onto
 `label` (confirmed by an earlier investigation: every Benign* activity

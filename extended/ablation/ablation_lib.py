@@ -2,8 +2,8 @@
 """Single source of truth for the D2Former standardized 2x2 (+2 control) ablation.
 
 Nothing in this package modifies the production training / evaluation scripts
-(0508/_shared_detector_src/train_ft_transformer.py,
- 0508/_shared_detector_src/final_eval_ft_transformer_standardized.py) or any
+(core/_shared_detector_src/train_ft_transformer.py,
+ core/_shared_detector_src/final_eval_ft_transformer_standardized.py) or any
 existing standardized result. All ablation artefacts live under this directory.
 
 Ablation factors isolated:
@@ -38,8 +38,8 @@ import shlex
 # Paths
 # --------------------------------------------------------------------------- #
 REPO = "/path/to/repo"
-SHARED_SRC = os.path.join(REPO, "0508", "_shared_detector_src")
-SPLIT_SRC = os.path.join(REPO, "0508", "_shared_split_src")
+SHARED_SRC = os.path.join(REPO, "core", "_shared_detector_src")
+SPLIT_SRC = os.path.join(REPO, "core", "_shared_split_src")
 TRTS_ROOT = os.path.join(SPLIT_SRC, "trts_eval_subsets")
 ABL_ROOT = os.path.join(REPO, "extended/ablation")
 CONDA_BIN = "/path/to/env/bin"
@@ -248,17 +248,17 @@ def canonical_eval_dir(dataset: str, variant: str) -> str:
 
 
 def existing_full_output_dir(dataset: str) -> str:
-    return os.path.join(REPO, "0508", dataset, "Detector", "FT-Transformer",
+    return os.path.join(REPO, "core", dataset, "Detector", "FT-Transformer",
                         "output_ft_transformer_standardized")
 
 
 def existing_full_eval_dir(dataset: str) -> str:
-    return os.path.join(REPO, "0508", dataset, "Detector", "FT-Transformer",
+    return os.path.join(REPO, "core", dataset, "Detector", "FT-Transformer",
                         "final_eval_ft_transformer_standardized")
 
 
 def existing_full_sbatch(dataset: str) -> str:
-    return os.path.join(REPO, "0508", dataset, "Detector", "FT-Transformer",
+    return os.path.join(REPO, "core", dataset, "Detector", "FT-Transformer",
                         "run_train_ft_transformer_standardized.sbatch")
 
 

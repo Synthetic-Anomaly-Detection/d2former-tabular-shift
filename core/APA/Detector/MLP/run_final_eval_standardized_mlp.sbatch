@@ -1,0 +1,33 @@
+#!/bin/bash
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --job-name=eval_mlp_apa
+#SBATCH --output=/dev/null
+#SBATCH --error=/dev/null
+#SBATCH --time=02:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --gres=gpu:1
+
+set -euo pipefail
+module purge || true
+export PATH="/path/to/env/bin:$PATH"
+export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
+export PYTHONUNBUFFERED=1
+export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
+mkdir -p "$MPLCONFIGDIR"
+
+cd /path/to/repo/core/APA/Detector/MLP
+mkdir -p logs/job_${SLURM_JOB_ID}
+exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
+mkdir -p /path/to/repo/core/APA/Detector/MLP/final_eval_mlp_standardized
+
+python -u /path/to/repo/core/_shared_detector_src/final_eval_mlp_standardized.py \
+  --model_dir /path/to/repo/core/APA/Detector/MLP/output_mlp_standardized \
+  --dataset APA \
+  --synthetic /path/to/repo/core/_shared_split_src/trts_eval_subsets/APA/ctgan.csv /path/to/repo/core/_shared_split_src/trts_eval_subsets/APA/tabddpm.csv /path/to/repo/core/_shared_split_src/trts_eval_subsets/APA/tabdiff.csv /path/to/repo/core/_shared_split_src/trts_eval_subsets/APA/tabsyn.csv /path/to/repo/core/_shared_split_src/trts_eval_subsets/APA/tabbyflow.csv \
+  --output /path/to/repo/core/APA/Detector/MLP/final_eval_mlp_standardized
+
+echo "Done: standardized final eval (mlp, APA)"

@@ -26,7 +26,7 @@ export PYTORCH_ALLOC_CONF=expandable_segments:True
 
 REPO=/path/to/repo
 ABL="$REPO/extended/ablation"
-TRAIN="$REPO/0508/_shared_detector_src/train_ft_transformer.py"
+TRAIN="$REPO/core/_shared_detector_src/train_ft_transformer.py"
 cd "$ABL"
 
 IDX=${SLURM_ARRAY_TASK_ID:?must be run as a job array}

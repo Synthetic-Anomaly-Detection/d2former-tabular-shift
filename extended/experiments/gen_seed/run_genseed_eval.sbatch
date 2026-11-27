@@ -19,7 +19,7 @@ set -uo pipefail
 export PATH="/path/to/env/bin:$PATH"
 export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1 MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
-REPO=/path/to/repo; R=$REPO/0508
+REPO=/path/to/repo; R=$REPO/core
 H=$REPO/extended/experiments/gen_seed
 DSS=(SDN BCCC); I=$SLURM_ARRAY_TASK_ID; DS=${DSS[$((I / 5))]}; K=$((I % 5)); [ $K -ge 1 ] && [ $K -le 2 ] && K=$((K * 3)); [ $K = 3 ] && K=9; [ $K = 4 ] && K=10
 SYN=$(ls $H/subsets/$DS/*.csv)

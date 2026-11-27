@@ -10,7 +10,7 @@ ranges -- it pins specific rows from the ACTUAL original generator file
 and the ACTUAL transformed output file on disk, and asserts the
 transformed value equals a value computed by hand from the raw one
 using the documented rule (IAT-fix then log1p, exact column lists from
-0508/BCCC/data/bccc_iat_fixed_clean_meta.json).
+core/BCCC/data/bccc_iat_fixed_clean_meta.json).
 
 Run directly: python test_v5_known_row_transform.py
 Requires 12_check_validity_v5_original.py to have already been run
@@ -19,8 +19,8 @@ Requires 12_check_validity_v5_original.py to have already been run
 import numpy as np
 import pandas as pd
 
-ORIG_CTGAN = "/path/to/repo/0508/BCCC/Generator/CTGAN/output_ctgan_perclass/synthetic_bccc_ctgan_perclass.csv"
-TRANSFORMED_CTGAN = "/path/to/repo/0508/BCCC/pilot_leakage_free/generators_v5_original/CTGAN_v5_raw_labeled.csv"
+ORIG_CTGAN = "/path/to/repo/core/BCCC/Generator/CTGAN/output_ctgan_perclass/synthetic_bccc_ctgan_perclass.csv"
+TRANSFORMED_CTGAN = "/path/to/repo/core/BCCC/pilot_leakage_free/generators_v5_original/CTGAN_v5_raw_labeled.csv"
 UNIX_THRESH = 1_500_000_000
 
 
@@ -72,7 +72,7 @@ def test_iat_corrupted_row_found_and_zeroed_then_log1p():
 
     first_corrupted_idx = corrupted_mask.idxmax()
     trans_full = pd.read_csv(
-        "/path/to/repo/0508/BCCC/pilot_leakage_free/generators_v5_original/CTGAN_v5_raw_labeled.csv",
+        "/path/to/repo/core/BCCC/pilot_leakage_free/generators_v5_original/CTGAN_v5_raw_labeled.csv",
         skiprows=range(1, first_corrupted_idx + 1), nrows=1, low_memory=False,
     )
     actual = trans_full["packets_iat_mean"].iloc[0]

@@ -27,7 +27,7 @@ mkdir -p "$MPLCONFIGDIR"
 
 REPO=/path/to/repo
 ABL="$REPO/extended/ablation"
-EVAL="$REPO/0508/_shared_detector_src/final_eval_ft_transformer_standardized.py"
+EVAL="$REPO/core/_shared_detector_src/final_eval_ft_transformer_standardized.py"
 cd "$ABL"
 
 IDX=${SLURM_ARRAY_TASK_ID:?must be run as a job array}

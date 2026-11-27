@@ -3,7 +3,7 @@
 ---------------------------
 Re-runs APA's leave-one-generator-out provenance analysis with the
 corrected dev-only threshold-calibration methodology (see
-0508/pilot_shared/provenance_logo.py), reusing the ALREADY-TRAINED
+core/pilot_shared/provenance_logo.py), reusing the ALREADY-TRAINED
 detectors and ALREADY-GENERATED synthetic attacks from the completed
 APA pilot (Parts A-D) -- no retraining, no regeneration.
 

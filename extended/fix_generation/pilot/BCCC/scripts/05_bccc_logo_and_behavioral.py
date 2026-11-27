@@ -4,7 +4,7 @@
 Parts D + E for BCCC, mirroring APA's 08_apa_logo_corrected.py.
 
 Part D: leave-one-generator-out provenance filter (via
-0508/pilot_shared/provenance_logo.py -- same dev-only threshold
+core/pilot_shared/provenance_logo.py -- same dev-only threshold
 calibration methodology used for APA's corrected re-run: thresholds for
 0.1%/1%/5% target FPR are chosen on real dev_val + a held-out slice of
 the pooled OTHER-FOUR-generators' synthetic attacks, never touching the

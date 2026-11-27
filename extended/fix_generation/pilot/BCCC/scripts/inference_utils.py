@@ -25,7 +25,7 @@ Model reconstruction
 ---------------------
 All three model classes (`MLP`, `TabTransformer`, `FTTransformer`) are
 imported directly from the shared, UNMODIFIED training scripts in
-`0508/_shared_detector_src/` -- not reimplemented here -- so architecture
+`core/_shared_detector_src/` -- not reimplemented here -- so architecture
 reconstruction is guaranteed identical to what produced the checkpoint.
 Hyperparameters needed to reconstruct each architecture (d_model, n_heads,
 n_layers, d_ff, tokenizer type, etc.) are read from each model's
@@ -80,8 +80,8 @@ torch.set_num_threads(min(8, torch.get_num_threads()))
 # model classes / clean_df / zero-indicator helpers used at training time.
 # ---------------------------------------------------------------------------
 _THIS_FILE = Path(__file__).resolve()
-PILOT_DIR = _THIS_FILE.parents[1]          # 0508/APA/pilot_leakage_free
-SHARED_SRC = _THIS_FILE.parents[3] / "_shared_detector_src"  # 0508/_shared_detector_src
+PILOT_DIR = _THIS_FILE.parents[1]          # core/APA/pilot_leakage_free
+SHARED_SRC = _THIS_FILE.parents[3] / "_shared_detector_src"  # core/_shared_detector_src
 if str(SHARED_SRC) not in sys.path:
     sys.path.insert(0, str(SHARED_SRC))
 

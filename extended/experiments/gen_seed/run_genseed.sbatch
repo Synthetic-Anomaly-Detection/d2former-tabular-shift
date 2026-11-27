@@ -17,7 +17,7 @@ set -euo pipefail
 export PATH="/path/to/env/bin:$PATH"
 export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1 MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
-R=/path/to/repo/0508
+R=/path/to/repo/core
 FIX=/path/to/repo/extended/fix_generation
 H=/path/to/repo/extended/experiments/gen_seed
 DSS=(SDN BCCC); GS=(tabdiff tabsyn); SS=(43 44); I=$SLURM_ARRAY_TASK_ID

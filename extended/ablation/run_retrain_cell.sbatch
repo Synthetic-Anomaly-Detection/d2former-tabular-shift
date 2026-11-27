@@ -39,8 +39,8 @@ export ABLATION_ATTEMPT_DIR=attempt2
 
 REPO=/path/to/repo
 ABL="$REPO/extended/ablation"
-TRAIN="$REPO/0508/_shared_detector_src/train_ft_transformer.py"
-EVAL="$REPO/0508/_shared_detector_src/final_eval_ft_transformer_standardized.py"
+TRAIN="$REPO/core/_shared_detector_src/train_ft_transformer.py"
+EVAL="$REPO/core/_shared_detector_src/final_eval_ft_transformer_standardized.py"
 cd "$ABL"
 
 IDX=${SLURM_ARRAY_TASK_ID:?run as --array=11,12%1}

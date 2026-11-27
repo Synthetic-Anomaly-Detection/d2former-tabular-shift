@@ -1,0 +1,35 @@
+#!/bin/bash
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --job-name=eval_xgb_crc_pc
+#SBATCH --output=/dev/null
+#SBATCH --error=/dev/null
+#SBATCH --time=04:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+
+set -euo pipefail
+module purge || true
+export PATH="/path/to/env/bin:$PATH"
+export PYTHONUNBUFFERED=1
+export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
+mkdir -p "$MPLCONFIGDIR"
+
+cd "/path/to/repo/core/CRCDDoS2022/Detector/XGB"
+mkdir -p logs/job_${SLURM_JOB_ID}
+exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
+
+mkdir -p final_eval_xgb_perclass
+
+python /path/to/repo/core/_shared_detector_src/final_eval_xgb.py \
+  --model_dir output_xgb \
+  --real /path/to/repo/core/CRCDDoS2022/data/DAY3.csv \
+  --synthetic \
+    ../../Generator/CTGAN/output_perclass/synthetic_crc_ctgan_perclass.csv \
+    ../../Generator/TabDDPM/output_perclass/synthetic_crc_tabddpm_perclass.csv \
+    ../../Generator/TabSyn/output_perclass/synthetic_crc_tabsyn_perclass.csv \
+    ../../Generator/TabDiff/output_perclass/synthetic_crc_tabdiff_perclass.csv \
+    ../../Generator/TabbyFlow-OT/output_perclass/synthetic_crc_tabbyflow_perclass.csv \
+  --output final_eval_xgb_perclass

@@ -8,7 +8,7 @@ the share of feature values that fall outside the real-training [min, max] (how 
 Usage: same arguments as final_eval_ft_transformer_standardized.py
 """
 import os, sys, json
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 sys.path[:0] = [R + "_shared_detector_src", R + "_shared_split_src"]
 import torch
 import final_eval_ft_transformer as base

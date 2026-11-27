@@ -3,7 +3,7 @@ import os
 import datetime
 
 # Data paths - Using absolute paths for flexibility
-DATA_PATH = "/path/to/repo/0508/CICDDoS2019/data/CICDDoS2019_merged.csv"
+DATA_PATH = "/path/to/repo/core/CICDDoS2019/data/CICDDoS2019_merged.csv"
 # STANDARDIZED PROTOCOL: stale path (output_ctgan/ layout moved to
 # output_perclass/), disabled rather than pointed at a guess.
 SYNTHETIC_REFERENCE_CSV = None

@@ -10,7 +10,7 @@ Usage: python snap_tabddpm.py --subset_root DIR [--datasets ...]
 """
 import argparse, os, sys, shutil
 import numpy as np, pandas as pd
-R = '/path/to/repo/0508/'
+R = '/path/to/repo/core/'
 sys.path[:0] = [R + '_shared_split_src', R + '_shared_detector_src']
 from split_manifest import load_canonical, load_manifest_ids
 from detector_common import detect_label_col, normalize_numeric_labels

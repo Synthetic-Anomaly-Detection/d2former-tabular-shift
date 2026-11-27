@@ -12,7 +12,7 @@ Usage: python data_audit.py --subset_root DIR --tag NAME
 import argparse, os, sys, json
 import numpy as np, pandas as pd
 from sklearn.neighbors import NearestNeighbors
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 sys.path[:0] = [R + "_shared_split_src", R + "_shared_detector_src"]
 from split_manifest import load_canonical, load_manifest_ids
 from detector_common import detect_label_col, normalize_numeric_labels

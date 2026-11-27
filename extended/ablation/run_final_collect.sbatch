@@ -47,7 +47,7 @@ python -u analyze_ablation.py
 
 echo; echo "=== 6b. FeatureNorm-confound reanalysis (production comparison; mechanism-"
 echo "===      controlled 2x2 factorial; FeatureNorm sensitivity; BCCC per-generator diag) ==="
-CR=/path/to/repo/0508/paper_analyses/confound_reanalysis
+CR=/path/to/repo/core/paper_analyses/confound_reanalysis
 python -u "$CR/confound_reanalysis.py"
 
 echo; echo "=== 6c. FeatureNorm numerical test (formula + (F-1) denominator) ==="

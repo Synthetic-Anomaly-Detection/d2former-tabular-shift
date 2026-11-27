@@ -16,7 +16,7 @@ import glob, json, os, sys
 import numpy as np, pandas as pd, joblib
 from scipy.stats import spearmanr
 R = "/path/to/repo/"
-sys.path[:0] = [R + "0508/_shared_detector_src", R + "0508/_shared_split_src"]
+sys.path[:0] = [R + "core/_shared_detector_src", R + "core/_shared_split_src"]
 from detector_common import preprocess_eval_from_manifest
 from split_manifest import load_canonical, load_manifest_ids
 

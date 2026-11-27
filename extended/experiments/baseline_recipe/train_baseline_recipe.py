@@ -9,7 +9,7 @@ The recipe arguments are parsed from <DS>/Detector/FT-Transformer/run_train_ft_t
 """
 import argparse, os, re, sys, json
 import numpy as np, torch, joblib
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 sys.path[:0] = [R + "_shared_detector_src", R + "_shared_split_src"]
 from detector_common import preprocess_train_from_manifest, compute_metrics, save_json, set_seed
 from split_manifest import load_canonical, load_manifest_ids

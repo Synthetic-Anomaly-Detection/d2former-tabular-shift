@@ -30,7 +30,7 @@ python -u $FIX/snap_tabddpm.py --subset_root $SUB
 python -u - <<'EOF'
 import json
 for d in ['APA','SDN','CICDDoS2019','CRCDDoS2022','BCCC']:
-    o=json.load(open(f'/path/to/repo/0508/_shared_split_src/trts_eval_subsets/{d}/manifest.json'))['common_budget_per_class']
+    o=json.load(open(f'/path/to/repo/core/_shared_split_src/trts_eval_subsets/{d}/manifest.json'))['common_budget_per_class']
     n=json.load(open(f'/path/to/repo/extended/fix_generation/trts_eval_subsets_fixed/{d}/manifest.json'))['common_budget_per_class']
     print(d,'budget unchanged' if o==n else f'BUDGET CHANGED {o} -> {n}')
 EOF

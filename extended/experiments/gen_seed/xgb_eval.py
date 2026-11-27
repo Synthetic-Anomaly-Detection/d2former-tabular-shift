@@ -1,6 +1,6 @@
 """Evaluate an already-trained tuned XGBoost (experiments/xgb) on extra synthetic sets (no retraining)."""
 import sys, os, joblib, numpy as np, pandas as pd
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 sys.path[:0] = [R + "_shared_detector_src", R + "_shared_split_src"]
 from detector_common import preprocess_eval_from_manifest, compute_metrics, save_json
 from split_manifest import load_canonical, load_manifest_ids

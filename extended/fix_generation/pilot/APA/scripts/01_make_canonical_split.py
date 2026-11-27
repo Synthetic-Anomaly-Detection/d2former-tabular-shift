@@ -4,7 +4,7 @@
 Creates the ONE canonical, leakage-free split for the APA-DDoS
 leakage-free pilot.
 
-Produces (under 0508/APA/pilot_leakage_free/splits/):
+Produces (under core/APA/pilot_leakage_free/splits/):
   dev_idx.npy         - row indices (into the real CSV, 0-based, matching
                          pandas.read_csv row order) for the 70% development
                          partition (detector + generator training/val).
@@ -34,7 +34,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 PILOT_ROOT = Path(__file__).resolve().parent.parent
-DATASET_ROOT = PILOT_ROOT.parent  # 0508/APA
+DATASET_ROOT = PILOT_ROOT.parent  # core/APA
 REAL_CSV = DATASET_ROOT / "data" / "APA-DDoS-Dataset.csv"
 LABEL_COL = "Label"
 

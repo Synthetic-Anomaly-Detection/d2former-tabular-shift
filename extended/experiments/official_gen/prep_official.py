@@ -15,7 +15,7 @@ subsampled to 150,000 rows (seed 42) because the official models scale with the 
 import json, os, sys
 import numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); T = H + "/tabsyn"
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 CFG = {"sdn_off": dict(src=R + "SDN/data/SimplePreprocess_dataset_sdn.csv", label="label", task="binclass", cap=None),
        "bccc_off": dict(src=R + "BCCC/data/BCCC_merged.csv", label="label", task="multiclass", cap=150000,
                         drop=["activity"])}

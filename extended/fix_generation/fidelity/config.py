@@ -8,7 +8,7 @@ Real data paths point to the original CSVs used for generator training
 from pathlib import Path
 from typing import Dict, Any
 
-ROOT = Path("/path/to/repo/0508")  # [fix] absolute
+ROOT = Path("/path/to/repo/core")  # [fix] absolute
 FIXOUT = Path("/path/to/repo/extended/fix_generation/output")
 
 DATASETS: Dict[str, Any] = {

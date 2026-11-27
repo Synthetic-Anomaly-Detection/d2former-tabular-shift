@@ -7,7 +7,7 @@ For each dataset x generator:
     (so the pooled comparison is not driven by differing class priors).
 Usage: python fidelity_extended.py --variant {fixed,original} [--datasets ...]
   fixed    -> config.py in this folder (TabDiff/TabSyn no-copy, TabDDPM snapped)
-  original -> 0508/generation_verification/config.py (paper's generated data)
+  original -> core/generation_verification/config.py (paper's generated data)
 """
 import argparse, importlib.util, sys
 from pathlib import Path
@@ -20,7 +20,7 @@ from run_verification import load_csv  # noqa
 
 def load_cfg(variant):
     p = HERE / "config.py" if variant == "fixed" else \
-        Path("/path/to/repo/0508/generation_verification/config.py")
+        Path("/path/to/repo/core/generation_verification/config.py")
     spec = importlib.util.spec_from_file_location(f"cfg_{variant}", p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     return m.DATASETS

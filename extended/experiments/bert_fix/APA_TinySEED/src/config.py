@@ -4,9 +4,9 @@ from pathlib import Path
 
 # Data paths - resolve multiple candidate locations and allow override via env
 _candidates = [
-	Path("/path/to/storage/PythonProject/Adversarial/0508/APA/Detector/Bert-based/data/APA-DDoS-Dataset.csv"),
-	Path("/path/to/storage/PythonProject/Adversarial/0508/APA/data/APA-DDoS-Dataset.csv"),
-	Path("/path/to/repo/0508/APA/data/APA-DDoS-Dataset.csv"),
+	Path("/path/to/repo/core/APA/Detector/Bert-based/data/APA-DDoS-Dataset.csv"),
+	Path("/path/to/repo/core/APA/data/APA-DDoS-Dataset.csv"),
+	Path("/path/to/repo/core/APA/data/APA-DDoS-Dataset.csv"),
 ]
 
 _env_path = os.environ.get("APA_DATA_PATH")
@@ -21,9 +21,9 @@ else:
 	DATA_PATH = str(_candidates[0])
 
 _synthetic_candidates = [
-	Path("/path/to/storage/PythonProject/Adversarial/0508/APA/Generator/CTGAN/output_ctgan/synthetic_apa_ctgan.csv"),
-	Path("/path/to/storage/PythonProject/Adversarial/0508/APA/Detector/Bert-based/data/synthetic_apa_ctgan.csv"),
-	Path("/path/to/repo/0508/APA/Generator/CTGAN/output_ctgan/synthetic_apa_ctgan.csv"),
+	Path("/path/to/repo/core/APA/Generator/CTGAN/output_ctgan/synthetic_apa_ctgan.csv"),
+	Path("/path/to/repo/core/APA/Detector/Bert-based/data/synthetic_apa_ctgan.csv"),
+	Path("/path/to/repo/core/APA/Generator/CTGAN/output_ctgan/synthetic_apa_ctgan.csv"),
 ]
 
 _env_syn = os.environ.get("APA_SYNTHETIC_REFERENCE_CSV")

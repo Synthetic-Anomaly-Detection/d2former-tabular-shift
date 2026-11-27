@@ -2,7 +2,7 @@
 14_check_validity_v5_original.py (APA)
 -------------------------------------------
 v5: constraint-validity check for the ORIGINAL, complete-real-dataset-fit
-generator outputs (0508/APA/Generator/*/output_perclass/*.csv) -- NOT
+generator outputs (core/APA/Generator/*/output_perclass/*.csv) -- NOT
 refit, reused as-is per the v5 spec. These are explicitly NOT
 leakage-free (fit on the full real dataset, including rows now in the
 pilot's test partition) -- this is a deliberate, disclosed property of
@@ -30,7 +30,7 @@ feature_audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(feature_audit)
 validity_mask = feature_audit.validity_mask
 
-ORIGINAL_ROOT = PILOT_ROOT.parent  # 0508/APA
+ORIGINAL_ROOT = PILOT_ROOT.parent  # core/APA
 GENERATORS = {
     "CTGAN":     ORIGINAL_ROOT / "Generator" / "CTGAN" / "output_perclass" / "synthetic_apa_ctgan_perclass.csv",
     "TabDDPM":   ORIGINAL_ROOT / "Generator" / "TabDDPM" / "output_perclass" / "synthetic_apa_tabddpm_perclass.csv",

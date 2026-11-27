@@ -3,7 +3,7 @@ detector_common.compute_metrics / save_json are wrapped BEFORE the script import
 metrics_<set>.json written by the script gets a sibling preds_<set>.npz with y_true, y_pred, classes.
 Usage: python save_preds.py <script.py> <script args...>"""
 import os, sys, runpy, numpy as np
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 sys.path[:0] = [R + "_shared_detector_src", R + "_shared_split_src"]
 import detector_common as dc
 _cm, _sj, last = dc.compute_metrics, dc.save_json, {}

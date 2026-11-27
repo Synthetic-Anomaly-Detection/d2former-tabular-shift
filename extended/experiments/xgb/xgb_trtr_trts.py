@@ -13,7 +13,7 @@ from sklearn.metrics import balanced_accuracy_score
 from sklearn.utils.class_weight import compute_sample_weight
 import xgboost as xgb
 
-R = "/path/to/repo/0508/"
+R = "/path/to/repo/core/"
 sys.path[:0] = [R + "_shared_detector_src", R + "_shared_split_src"]
 from detector_common import (preprocess_train_from_manifest, preprocess_eval_from_manifest,
                              compute_metrics, save_json, save_summary_csv)

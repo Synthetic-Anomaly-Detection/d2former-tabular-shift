@@ -19,7 +19,7 @@ set -uo pipefail
 export PATH="/path/to/env/bin:$PATH"
 export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1 MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"; mkdir -p "$MPLCONFIGDIR"
-R=/path/to/repo/0508
+R=/path/to/repo/core
 H=/path/to/repo/extended/experiments/baseline_recipe
 MODE=${MODE:-train}
 MS=(mlp tabtransformer); SS=(42 43 44); DSS=(APA SDN CICDDoS2019 CRCDDoS2022 BCCC)
