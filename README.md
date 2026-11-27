@@ -1,85 +1,69 @@
 # When Synthetic Traffic Misleads: Pitfalls in Evaluating Network Intrusion Detectors
 
-Code for the paper *When Synthetic Traffic Misleads: Pitfalls in Evaluating Network Intrusion Detectors* (under submission).
-The repository contains the generators, detectors, evaluation protocols, and analysis scripts used in the paper.
-Generated test sets and trained models will be released upon publication.
+This repository contains the code for the paper *When Synthetic Traffic Misleads: Pitfalls in Evaluating Network
+Intrusion Detectors* (under submission). It includes the generators, the detectors, the evaluation protocols, and the
+scripts used for the analyses and figures. Datasets, generated test sets, and trained models are not included.
 
-## Overview
+## Study
 
-Detectors are trained only on labelled real flows and evaluated, without retraining, on synthetic flows from five
-tabular generators fitted to five public DDoS datasets. The study examines whether fidelity checks can establish a
-synthetic dataset as a valid test set, and identifies six pitfalls:
+Detectors are trained only on labelled real flows and tested, without retraining, on synthetic flows produced by
+five tabular generators (CTGAN, TabDDPM, TabDiff, TabSyn, TabbyFlow) fitted to five public DDoS datasets
+(APA-DDoS, SDN, CICDDoS2019, CRCDDoS2022, BCCC). The paper examines whether fidelity checks can establish that a
+synthetic dataset is a valid test set. The code for each part of the analysis is located as follows.
 
-| Pitfall | Code |
+| Analysis | Location |
 |---|---|
-| P1: Fidelity checks saturate | `extended/fix_generation/fidelity/`, `extended/experiments/weak_discriminator/` |
-| P2: The informative fidelity metric depends on the dataset | `extended/experiments/fidelity_gradient/` |
-| P3: Synthetic labels can be wrong | `extended/experiments/xgb/`, `extended/experiments/consensus/` |
-| P4: Provenance filtering does not clean the test set | `0508/pilot_shared/`, `extended/fix_generation/pilot/` |
-| P5: Detector rankings depend on the generator | `0508/_shared_detector_src/`, `extended/fix_generation/run_trts_reeval.sbatch` |
-| P6: Per-sample normalization fails on extreme values | `extended/experiments/featnorm_mechanism/`, `extended/ablation/` |
+| Fidelity (normalized Wasserstein-1, PCD, discriminator AUROC) | `extended/fix_generation/fidelity/`, `0508/generation_verification/` |
+| Discriminator strength (logistic regression vs. XGBoost) | `extended/experiments/weak_discriminator/` |
+| Fidelity versus detector accuracy across training budgets | `extended/experiments/fidelity_gradient/` |
+| Label validity (single reference and three-detector consensus) | `extended/experiments/xgb/`, `extended/experiments/consensus/` |
+| Cross-generator provenance filtering | `0508/pilot_shared/`, `extended/fix_generation/pilot/` |
+| Detector transfer (TRTR/TRTS) and rankings | `0508/_shared_detector_src/`, `extended/fix_generation/` |
+| Per-sample normalization and D2Former ablation | `extended/experiments/featnorm_mechanism/`, `extended/ablation/`, `extended/experiments/ablation_seeds/` |
+| Official TabSyn and TabDDPM code as a reference | `extended/experiments/official_gen/` |
 
-## Repository layout
+## Repository structure
 
-```
-0508/
-  _shared_generator_src/      generators (CTGAN via SDV; TabDDPM, TabDiff, TabSyn, TabbyFlow re-implementations),
-                              per-class runner, per-class quantile matching
-  _shared_detector_src/       detectors (D2Former, MLP, TabTransformer, XGBoost, DistilBERT, TinySEED),
-                              training and frozen TRTR/TRTS evaluation
-  _shared_split_src/          canonical splits (59.5/10.5/30, seed 42) and common-budget test-set construction
-  generation_verification/    fidelity metrics (normalized Wasserstein-1, PCD, discriminator AUROC) and figures
-  pilot_shared/               cross-generator provenance filtering (leave-one-generator-out)
-  <DATASET>/Detector, Generator   per-dataset SLURM job scripts
-extended/
-  fix_generation/             regeneration of all synthetic sets, fixed evaluation subsets, fidelity, provenance
-  ablation/                   D2Former component ablation
-  experiments/
-    ablation_seeds/           three-seed ablation
-    xgb/                      tuned XGBoost baseline (also the label reference for P3)
-    consensus/                label validity by consensus of three real-trained detectors
-    fidelity_gradient/        fidelity vs. accuracy across generator training budgets
-    weak_discriminator/       logistic-regression vs. XGBoost discriminator
-    featnorm_mechanism/       analysis of per-sample normalization under generated data
-    qpl_clip/                 test-time clipping ablation
-    official_gen/             official TabSyn / TabDDPM code as a reference (see below)
-    audit/, baseline_recipe/, bert_fix/, gen_seed/   memorization audit and additional controls
-  figures/                    scripts for the paper figures
-```
+- `0508/_shared_generator_src/`: generator implementations, the per-class runner, and per-class quantile matching.
+  CTGAN uses the SDV implementation; TabDDPM, TabDiff, TabSyn, and TabbyFlow are re-implementations of the
+  published designs.
+- `0508/_shared_detector_src/`: D2Former, MLP, TabTransformer, XGBoost, DistilBERT, and TinySEED, with training
+  scripts and the evaluation of frozen checkpoints on real and synthetic test sets.
+- `0508/_shared_split_src/`: the fixed data splits and the construction of the evaluation subsets.
+- `0508/<dataset>/`: SLURM job scripts for each dataset.
+- `extended/`: regeneration of the synthetic data, evaluation subsets, fidelity and provenance experiments,
+  additional analyses, and figure scripts.
 
-## Data
+## Usage
 
-The experiments use five public datasets: APA-DDoS, SDN, CICDDoS2019, CRCDDoS2022, and BCCC. Download them from
-their original sources and place them under `0508/<DATASET>/data/`. Each dataset is split once into stratified
-training, validation, and test partitions (seed 42); all preprocessing is fitted on the real training partition only.
+1. Download the five datasets from their original sources and place them under `0508/<dataset>/data/`.
+2. Create the splits with `0508/_shared_split_src/split_manifest.py`. Each dataset is divided into stratified
+   training, validation, and test partitions (59.5%, 10.5%, and 30%, seed 42). All preprocessing is fitted on the
+   real training partition only.
+3. Generate the synthetic data with `extended/fix_generation/run_regen_nocopy.sbatch`, which calls
+   `0508/_shared_generator_src/perclass_runner.py`. For BCCC, the generated values are mapped onto the per-class
+   quantiles of the real data (`--quantile_match`).
+4. Build the evaluation subsets with `extended/fix_generation/build_subsets_fixed.py`.
+5. Train the detectors on real data (`0508/<dataset>/Detector/*/run_train_*_standardized.sbatch`) and evaluate the
+   frozen checkpoints (`run_final_eval_*_standardized.sbatch`).
+6. Run the analyses in `extended/`.
 
-## Pipeline
-
-1. **Splits:** `0508/_shared_split_src/split_manifest.py`
-2. **Generators:** fit each generator per class on each dataset and sample
-   (`extended/fix_generation/run_regen_nocopy.sbatch`, `0508/_shared_generator_src/perclass_runner.py`).
-   For BCCC, generated values are mapped onto the per-class empirical quantiles of the real data
-   (`--quantile_match`).
-3. **Evaluation subsets:** `extended/fix_generation/build_subsets_fixed.py` (class-proportional, common per-class budget).
-4. **Detectors:** train on real data only (`0508/<DATASET>/Detector/*/run_train_*_standardized.sbatch`), then evaluate
-   the frozen checkpoints on real and synthetic test sets (`run_final_eval_*_standardized.sbatch`).
-5. **Fidelity, provenance, and analyses:** scripts under `extended/`.
+The job scripts are written for a SLURM cluster. Replace `<ACCOUNT>`, `<PARTITION>`, `/path/to/repo`,
+`/path/to/env`, and `/path/to/storage` with local values before running them.
 
 ## Official generator code
 
-`extended/experiments/official_gen/` runs the official TabSyn and TabDDPM implementations
-(https://github.com/amazon-science/tabsyn, commit `cb5ac0f`) with default hyperparameters as a reference.
-Clone that repository into `extended/experiments/official_gen/tabsyn/` and apply
-`patches/official_tabsyn_local_changes.patch`. The patch only changes memory use (batched VAE encoding and chunked
-sampling) and removes a deprecated scheduler argument; the computation is otherwise unchanged.
+The reference runs in `extended/experiments/official_gen/` use the official TabSyn and TabDDPM implementations from
+https://github.com/amazon-science/tabsyn (commit `cb5ac0f`) with default hyperparameters. Clone that repository into
+`extended/experiments/official_gen/tabsyn/` and apply `patches/official_tabsyn_local_changes.patch`. The patch
+encodes and samples in batches to reduce memory use and removes a scheduler argument that recent PyTorch versions no
+longer accept. It does not change the computation.
 
-## Environment
+## Requirements
 
-Python 3.10, PyTorch, scikit-learn, XGBoost, SDV, pandas, NumPy, SciPy, and HuggingFace Transformers.
-The job scripts target a SLURM cluster; replace `<ACCOUNT>`, `<PARTITION>`, `/path/to/repo`, `/path/to/env`,
-and `/path/to/storage` with local values before running.
+Python 3.10 with PyTorch, scikit-learn, XGBoost, SDV, pandas, NumPy, SciPy, and HuggingFace Transformers.
 
 ## License
 
-Released for research purposes. Third-party code (SDV/CTGAN, the official TabSyn/TabDDPM repository) remains under
-its own license.
+The code is provided for research use. Third-party components, including SDV and the official TabSyn and TabDDPM
+code, are subject to their own licenses.
