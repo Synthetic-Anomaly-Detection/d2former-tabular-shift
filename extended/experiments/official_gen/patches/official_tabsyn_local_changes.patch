@@ -1,0 +1,73 @@
+cb5ac0f74ec36ee88e7a974a393dfbef50d42da7
+diff --git a/tabsyn/main.py b/tabsyn/main.py
+index 6e98757..c13f06a 100644
+--- a/tabsyn/main.py
++++ b/tabsyn/main.py
+@@ -51,7 +51,7 @@ def main(args):
+     model = Model(denoise_fn = denoise_fn, hid_dim = train_z.shape[1]).to(device)
+ 
+     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=0)
+-    scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.9, patience=20, verbose=True)
++    scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.9, patience=20)  # compat: torch>=2.7 removed verbose
+ 
+     model.train()
+ 
+diff --git a/tabsyn/sample.py b/tabsyn/sample.py
+index bfded1c..5c523bc 100644
+--- a/tabsyn/sample.py
++++ b/tabsyn/sample.py
+@@ -33,23 +33,29 @@ def main(args):
+     '''
+     start_time = time.time()
+ 
+-    num_samples = train_z.shape[0]
++    import os; num_samples = int(train_z.shape[0] * float(os.environ.get("SAMPLE_MULT", "1")))
+     sample_dim = in_dim
+ 
+-    x_next = sample(model.denoise_fn_D, num_samples, sample_dim)
+-    x_next = x_next * 2 + mean.to(device)
+-
+-    syn_data = x_next.float().cpu().numpy()
+-    syn_num, syn_cat, syn_target = split_num_cat_target(syn_data, info, num_inverse, cat_inverse, args.device) 
+-
+-    syn_df = recover_data(syn_num, syn_cat, syn_target, info)
+-
++    # Local change (memory only): generate and decode in chunks of SAMPLE_CHUNK rows and append to the CSV;
++    # the per-chunk computation is identical to the official code.
++    chunk = int(os.environ.get("SAMPLE_CHUNK", str(num_samples)))
+     idx_name_mapping = info['idx_name_mapping']
+     idx_name_mapping = {int(key): value for key, value in idx_name_mapping.items()}
++    done = 0
++    while done < num_samples:
++        n = min(chunk, num_samples - done)
++        x_next = sample(model.denoise_fn_D, n, sample_dim)
++        x_next = x_next * 2 + mean.to(device)
++        syn_data = x_next.float().cpu().numpy()
++        syn_num, syn_cat, syn_target = split_num_cat_target(syn_data, info, num_inverse, cat_inverse, args.device)
++        syn_df = recover_data(syn_num, syn_cat, syn_target, info)
++        syn_df.rename(columns = idx_name_mapping, inplace=True)
++        syn_df.to_csv(save_path, index = False, mode = 'w' if done == 0 else 'a', header = (done == 0))
++        done += n
++        print('sampled', done, '/', num_samples, flush=True)
++        del x_next, syn_data, syn_num, syn_cat, syn_target, syn_df
++        torch.cuda.empty_cache()
+ 
+-    syn_df.rename(columns = idx_name_mapping, inplace=True)
+-    syn_df.to_csv(save_path, index = False)
+-    
+     end_time = time.time()
+     print('Time:', end_time - start_time)
+ 
+diff --git a/tabsyn/vae/main.py b/tabsyn/vae/main.py
+index 56bc544..62706a1 100644
+--- a/tabsyn/vae/main.py
++++ b/tabsyn/vae/main.py
+@@ -112,7 +112,7 @@ def main(args):
+     pre_decoder.eval()
+ 
+     optimizer = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=WD)
+-    scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.95, patience=10, verbose=True)
++    scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.95, patience=10)  # compat: torch>=2.7 removed verbose
+ 
+     num_epochs = 4000
+     best_train_loss = float('inf')

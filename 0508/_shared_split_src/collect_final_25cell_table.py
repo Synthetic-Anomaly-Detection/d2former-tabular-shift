@@ -13,7 +13,7 @@ here -- they remain appendix-only pilot diagnostics.
 import csv, hashlib, json, os, sys
 from datetime import datetime, timezone
 
-BASE = "${PROJECT_ROOT}/0508"
+BASE = "/path/to/repo/0508"
 GEN_ORDER = ["ctgan", "tabddpm", "tabdiff", "tabsyn", "tabbyflow"]
 DATASETS = ["APA", "SDN", "CICDDoS2019", "CRCDDoS2022", "BCCC"]
 

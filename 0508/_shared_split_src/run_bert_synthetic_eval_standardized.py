@@ -30,7 +30,7 @@ if SPLIT_SRC not in sys.path:
     sys.path.insert(0, SPLIT_SRC)
 from split_manifest import load_canonical, load_manifest_ids, join_by_row_id  # noqa: E402
 
-BASE = "${PROJECT_ROOT}/0508"
+BASE = "/path/to/repo/0508"
 ORIG_EVAL_SCRIPT = {
     "APA":         f"{BASE}/APA/Detector/run_synthetic_eval.py",
     "SDN":         f"{BASE}/SDN/Detector/run_synthetic_eval.py",

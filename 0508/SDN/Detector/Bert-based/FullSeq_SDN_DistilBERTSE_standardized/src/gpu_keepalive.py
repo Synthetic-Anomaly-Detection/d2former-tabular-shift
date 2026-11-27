@@ -1,4 +1,4 @@
-"""Keep GPU busy during CPU-bound tokenization to prevent [Cluster] idle-GPU kill."""
+"""Keep GPU busy during CPU-bound tokenization to prevent the cluster idle-GPU kill."""
 import torch
 import time
 

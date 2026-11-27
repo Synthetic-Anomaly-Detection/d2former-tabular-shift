@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH -A PROJECT-ACCOUNT
-#SBATCH --partition=cluster
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
 #SBATCH --job-name=ctgan_pc
 #SBATCH --output=/dev/null
 #SBATCH --error=/dev/null
@@ -10,8 +10,6 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=256G
 #SBATCH --gres=gpu:1
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=anonymous@example.com
 
 # Per-class CTGAN: train one CTGAN per class on ALL rows of that class.
 # Fixes the class-conditional collapse seen in joint training.
@@ -21,22 +19,22 @@
 
 set -euo pipefail
 module purge || true
-export PATH="${HOME}/.conda/envs/pytorch_env/bin:$PATH"
-export LD_LIBRARY_PATH="${HOME}/.conda/envs/pytorch_env/lib:${LD_LIBRARY_PATH:-}"
+export PATH="/path/to/env/bin:$PATH"
+export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1
 export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
 mkdir -p "$MPLCONFIGDIR"
 # Limit joblib parallelism to avoid OOM during CTGAN BayesianGMM transform
 export LOKY_MAX_CPU_COUNT=1
 
-cd "${PROJECT_ROOT}/0508/BCCC/Generator/CTGAN"
+cd "/path/to/repo/0508/BCCC/Generator/CTGAN"
 mkdir -p logs/job_${SLURM_JOB_ID}
 exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
 
 mkdir -p output_ctgan_perclass
 
-python ${PROJECT_ROOT}/0508/_shared_generator_src/ctgan_perclass.py \
-  --data ${PROJECT_ROOT}/0508/BCCC/data/BCCC_merged.csv \
+python /path/to/repo/0508/_shared_generator_src/ctgan_perclass.py \
+  --data /path/to/repo/0508/BCCC/data/BCCC_merged.csv \
   --multiply_factor 1.0 \
   --output output_ctgan_perclass/synthetic_bccc_ctgan_perclass.csv \
   --epochs 150 \

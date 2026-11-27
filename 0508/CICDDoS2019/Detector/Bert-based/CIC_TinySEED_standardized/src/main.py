@@ -1,5 +1,5 @@
 # Before running, activate the environment:
-# source /mimer/NOBACKUP/groups/STORAGE-ACCOUNT/PythonProject/DDoS_Detection_models/.venv/bin/activate
+# source /path/to/storage/PythonProject/DDoS_Detection_models/.venv/bin/activate
 
 import os
 # Set tokenizers parallelism to False to avoid warnings with DataLoader multiprocessing

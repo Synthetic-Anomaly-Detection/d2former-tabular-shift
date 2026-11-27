@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH -A PROJECT-ACCOUNT
-#SBATCH --partition=cluster
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
 #SBATCH --job-name=eval_tabtr_apa
 #SBATCH --output=/dev/null
 #SBATCH --error=/dev/null
@@ -10,26 +10,24 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gres=gpu:1
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=anonymous@example.com
 
 set -euo pipefail
 module purge || true
-export PATH="${HOME}/.conda/envs/pytorch_env/bin:$PATH"
-export LD_LIBRARY_PATH="${HOME}/.conda/envs/pytorch_env/lib:${LD_LIBRARY_PATH:-}"
+export PATH="/path/to/env/bin:$PATH"
+export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1
 export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
 mkdir -p "$MPLCONFIGDIR"
 
-cd ${PROJECT_ROOT}/0508/APA/Detector/TabTransformer
+cd /path/to/repo/0508/APA/Detector/TabTransformer
 mkdir -p logs/job_${SLURM_JOB_ID}
 exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
-mkdir -p ${PROJECT_ROOT}/0508/APA/Detector/TabTransformer/final_eval_tabtransformer_standardized
+mkdir -p /path/to/repo/0508/APA/Detector/TabTransformer/final_eval_tabtransformer_standardized
 
-python -u ${PROJECT_ROOT}/0508/_shared_detector_src/final_eval_tabtransformer_standardized.py \
-  --model_dir ${PROJECT_ROOT}/0508/APA/Detector/TabTransformer/output_tabtransformer_standardized \
+python -u /path/to/repo/0508/_shared_detector_src/final_eval_tabtransformer_standardized.py \
+  --model_dir /path/to/repo/0508/APA/Detector/TabTransformer/output_tabtransformer_standardized \
   --dataset APA \
-  --synthetic ${PROJECT_ROOT}/0508/_shared_split_src/trts_eval_subsets/APA/ctgan.csv ${PROJECT_ROOT}/0508/_shared_split_src/trts_eval_subsets/APA/tabddpm.csv ${PROJECT_ROOT}/0508/_shared_split_src/trts_eval_subsets/APA/tabdiff.csv ${PROJECT_ROOT}/0508/_shared_split_src/trts_eval_subsets/APA/tabsyn.csv ${PROJECT_ROOT}/0508/_shared_split_src/trts_eval_subsets/APA/tabbyflow.csv \
-  --output ${PROJECT_ROOT}/0508/APA/Detector/TabTransformer/final_eval_tabtransformer_standardized
+  --synthetic /path/to/repo/0508/_shared_split_src/trts_eval_subsets/APA/ctgan.csv /path/to/repo/0508/_shared_split_src/trts_eval_subsets/APA/tabddpm.csv /path/to/repo/0508/_shared_split_src/trts_eval_subsets/APA/tabdiff.csv /path/to/repo/0508/_shared_split_src/trts_eval_subsets/APA/tabsyn.csv /path/to/repo/0508/_shared_split_src/trts_eval_subsets/APA/tabbyflow.csv \
+  --output /path/to/repo/0508/APA/Detector/TabTransformer/final_eval_tabtransformer_standardized
 
 echo "Done: standardized final eval (tabtransformer, APA)"

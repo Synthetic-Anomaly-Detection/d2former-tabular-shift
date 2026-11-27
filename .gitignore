@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.csv
+*.npz
+*.pt
+*.joblib
+*.log
+output*/
+results/
+logs/
+data/
+extended/experiments/official_gen/tabsyn/

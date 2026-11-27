@@ -12,7 +12,7 @@ import numpy as np
 import time
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-SHARED_SDN_SRC = "${PROJECT_ROOT}/0508/SDN/Detector/Bert-based/FullSeq_SDN_TinyBERTSE/src"
+SHARED_SDN_SRC = "/path/to/storage/PythonProject/Adversarial/0508/SDN/Detector/Bert-based/FullSeq_SDN_TinyBERTSE/src"
 for search_path in (CURRENT_DIR, SHARED_SDN_SRC):
     if search_path not in sys.path:
         sys.path.append(search_path)

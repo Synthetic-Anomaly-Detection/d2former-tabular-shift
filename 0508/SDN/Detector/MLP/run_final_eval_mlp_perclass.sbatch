@@ -1,0 +1,35 @@
+#!/bin/bash
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
+#SBATCH --job-name=eval_mlp_sdn_pc
+#SBATCH --output=/dev/null
+#SBATCH --error=/dev/null
+#SBATCH --time=04:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+
+set -euo pipefail
+module purge || true
+export PATH="/path/to/env/bin:$PATH"
+export PYTHONUNBUFFERED=1
+export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
+mkdir -p "$MPLCONFIGDIR"
+
+cd "/path/to/repo/0508/SDN/Detector/MLP"
+mkdir -p logs/job_${SLURM_JOB_ID}
+exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
+
+mkdir -p final_eval_mlp_perclass
+
+python /path/to/repo/0508/_shared_detector_src/final_eval_mlp.py \
+  --model_dir output_mlp \
+  --real /path/to/repo/0508/SDN/data/dataset_sdn.csv \
+  --synthetic \
+    ../../Generator/CTGAN/output_perclass/synthetic_sdn_ctgan_perclass.csv \
+    ../../Generator/TabDDPM/output_perclass/synthetic_sdn_tabddpm_perclass.csv \
+    ../../Generator/TabSyn/output_perclass/synthetic_sdn_tabsyn_perclass.csv \
+    ../../Generator/TabDiff/output_perclass/synthetic_sdn_tabdiff_perclass.csv \
+    ../../Generator/TabbyFlow-OT/output_perclass/synthetic_sdn_tabbyflow_perclass.csv \
+  --output final_eval_mlp_perclass

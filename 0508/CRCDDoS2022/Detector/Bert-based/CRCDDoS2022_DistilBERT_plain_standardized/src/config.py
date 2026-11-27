@@ -3,8 +3,8 @@ import os
 import datetime
 
 # Data paths - Using absolute paths for flexibility
-DATA_PATH = "${PROJECT_ROOT}/0508/CRCDDoS2022/data/DAY3.csv"
-SYNTHETIC_REFERENCE_CSV = "${PROJECT_ROOT}/0508/CRCDDoS2022/Generator/CTGAN/output_perclass/synthetic_crc_ctgan_perclass.csv"
+DATA_PATH = "/path/to/repo/0508/CRCDDoS2022/data/DAY3.csv"
+SYNTHETIC_REFERENCE_CSV = "/path/to/repo/0508/CRCDDoS2022/Generator/CTGAN/output_perclass/synthetic_crc_ctgan_perclass.csv"
 
 # Dataset split ratios
 TRAIN_RATIO = 0.7

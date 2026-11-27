@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH -A PROJECT-ACCOUNT
-#SBATCH --partition=cluster
+#SBATCH -A <ACCOUNT>
+#SBATCH --partition=<PARTITION>
 #SBATCH --job-name=tabs_crc_pc
 #SBATCH --output=/dev/null
 #SBATCH --error=/dev/null
@@ -9,23 +9,21 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=anonymous@example.com
 
 set -euo pipefail
 module purge || true
-export PATH="${HOME}/.conda/envs/pytorch_env/bin:$PATH"
-export LD_LIBRARY_PATH="${HOME}/.conda/envs/pytorch_env/lib:${LD_LIBRARY_PATH:-}"
+export PATH="/path/to/env/bin:$PATH"
+export LD_LIBRARY_PATH="/path/to/env/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONUNBUFFERED=1
 export MPLCONFIGDIR="${SLURM_TMPDIR:-/tmp}/mpl_$$"
 mkdir -p "$MPLCONFIGDIR"
 
-cd "${PROJECT_ROOT}/0508/CRCDDoS2022/Generator/TabSyn"
+cd "/path/to/repo/0508/CRCDDoS2022/Generator/TabSyn"
 mkdir -p logs/job_${SLURM_JOB_ID}
 exec 1>logs/job_${SLURM_JOB_ID}/stdout.log 2>logs/job_${SLURM_JOB_ID}/stderr.log
 
 mkdir -p output_perclass
 
-python ${PROJECT_ROOT}/0508/_shared_generator_src/perclass_runner.py  --data ${PROJECT_ROOT}/0508/CRCDDoS2022/data/DAY3.csv  --output ${PROJECT_ROOT}/0508/CRCDDoS2022/Generator/TabSyn/output_perclass/synthetic_crc_tabsyn_perclass.csv  --multiply_factor 1.0  --generator tabsyn_ddos.py --gen_args '--multiply_factor 1.0'
+python /path/to/repo/0508/_shared_generator_src/perclass_runner.py  --data /path/to/repo/0508/CRCDDoS2022/data/DAY3.csv  --output /path/to/repo/0508/CRCDDoS2022/Generator/TabSyn/output_perclass/synthetic_crc_tabsyn_perclass.csv  --multiply_factor 1.0  --generator tabsyn_ddos.py --gen_args '--multiply_factor 1.0'
 
 echo "Done: TabSyn per-class for CRCDDoS2022"

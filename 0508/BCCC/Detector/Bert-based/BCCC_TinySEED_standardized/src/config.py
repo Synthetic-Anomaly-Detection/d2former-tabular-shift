@@ -5,7 +5,7 @@ import os
 import datetime
 
 # Data paths
-DATA_PATH = "${PROJECT_ROOT}/0508/BCCC/data/BCCC_merged_iat_fixed_clean.csv"
+DATA_PATH = "/path/to/repo/0508/BCCC/data/BCCC_merged_iat_fixed_clean.csv"
 SYNTHETIC_REFERENCE_CSV = ""  # no column-alignment filter for detector training
 
 # Dataset split ratios

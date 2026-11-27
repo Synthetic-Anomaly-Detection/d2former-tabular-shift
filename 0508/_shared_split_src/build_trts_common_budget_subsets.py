@@ -42,7 +42,7 @@ if SHARED_DET_SRC not in sys.path:
     sys.path.insert(0, SHARED_DET_SRC)
 from detector_common import detect_label_col, normalize_numeric_labels  # noqa: E402
 
-GEN_ROOT = "${PROJECT_ROOT}/0508"
+GEN_ROOT = "/path/to/repo/0508"
 OUT_ROOT = os.path.join(SPLIT_SRC, "trts_eval_subsets")
 
 DATASETS = {

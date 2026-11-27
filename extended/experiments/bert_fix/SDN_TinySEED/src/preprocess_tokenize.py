@@ -1,0 +1,412 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+import torch
+from torch.utils.data import Dataset
+import config
+import os
+import pickle
+import gc
+import numpy as np
+import random
+
+# Bin tokenization: bin i → [unused_{i+1}] token (IDs 1..N_BINS)
+# [CLS]=101, [SEP]=102, [PAD]=0
+N_BINS = 32
+BIN_TOKEN_OFFSET = 1   # bin 0 -> token ID 1 ([unused1])
+CLS_ID = 101
+SEP_ID = 102
+PAD_ID = 0
+
+print(f"[DEBUG] Running preprocess_tokenize.py from: {os.path.abspath(__file__)}")
+
+
+def compute_feature_bins(data_path, tokenized_data_dir, allowed_features, allowed_row_ids=None):
+    """Compute N_BINS quantile edges for each numeric feature from the full dataset.
+
+    allowed_row_ids: optional set of 0-indexed dataset_row_id values -- when
+    given, only rows in this set contribute (standardized-protocol #4).
+    """
+    bins_path = os.path.join(tokenized_data_dir, "feature_bins.pkl")
+    if os.path.exists(bins_path):
+        print("Loading existing feature bins...")
+        with open(bins_path, "rb") as f:
+            return pickle.load(f)
+
+    print(f"Computing feature bins from {data_path} "
+          f"({'train-partition-only, ' + str(len(allowed_row_ids)) + ' rows' if allowed_row_ids is not None else 'full dataset'}) ...")
+    feature_samples = {}
+    _row_cursor = 0
+
+    for chunk_df in pd.read_csv(data_path, chunksize=50_000, low_memory=False):
+        chunk_df.columns = chunk_df.columns.str.lower().str.strip()
+        _chunk_len_original = len(chunk_df)
+        if allowed_row_ids is not None:
+            chunk_row_ids = np.arange(_row_cursor, _row_cursor + _chunk_len_original)
+            keep_mask = np.isin(chunk_row_ids, np.asarray(list(allowed_row_ids)))
+            chunk_df = chunk_df.loc[keep_mask]
+        _row_cursor += _chunk_len_original
+        if len(chunk_df) == 0:
+            continue
+        for col in chunk_df.columns:
+            if col == "label":
+                continue
+            if allowed_features is not None and col not in allowed_features:
+                continue
+            if col not in feature_samples:
+                feature_samples[col] = []
+            try:
+                vals = pd.to_numeric(
+                    chunk_df[col].astype(str).str.strip(), errors="coerce"
+                ).dropna().tolist()
+                feature_samples[col].extend(vals)
+            except Exception:
+                pass
+
+    feature_bins = {}
+    for col, vals in feature_samples.items():
+        try:
+            arr = np.array(vals, dtype=np.float64)
+            arr = arr[np.isfinite(arr)]
+            if len(arr) == 0:
+                feature_bins[col] = None
+                continue
+            edges = np.percentile(arr, np.linspace(0, 100, N_BINS + 1))
+            edges = np.unique(edges)
+            feature_bins[col] = edges
+        except Exception:
+            feature_bins[col] = None
+
+    numeric_count = sum(1 for v in feature_bins.values() if v is not None)
+    print(f"Computed bins for {numeric_count}/{len(feature_bins)} numeric features")
+    os.makedirs(tokenized_data_dir, exist_ok=True)
+    with open(bins_path, "wb") as f:
+        pickle.dump(feature_bins, f)
+    print(f"Saved feature bins to {bins_path}")
+    return feature_bins
+
+
+def _hard_bin(values_arr, edges):
+    """Vectorized: return bin index array in [0, N_BINS-1] for hard assignment."""
+    n_bins = len(edges) - 1
+    v = values_arr.astype(np.float64)
+    v = np.where(np.isfinite(v), v, edges[0])
+    idx = np.searchsorted(edges[1:-1], v).astype(np.int32)
+    return np.clip(idx, 0, n_bins - 1)
+
+
+def _build_bin_arrays(chunk_values, feature_indices, feature_columns, feature_bins, max_len):
+    """Build (input_ids, attention_mask) numpy arrays for one chunk using hard bin assignment.
+
+    Sequence: [CLS] [unused_{b_f1}] [SEP] [unused_{b_f2}] [SEP] ... [PAD...]
+    """
+    n = len(chunk_values)
+    n_feat = len(feature_indices)
+    seq_len = 1 + n_feat * 2   # [CLS] + n_feat*(bin_token + [SEP])
+
+    input_ids    = np.full((n, max_len), PAD_ID, dtype=np.int32)
+    attention_mask = np.zeros((n, max_len), dtype=np.uint8)
+
+    input_ids[:, 0] = CLS_ID  # [CLS]
+
+    for fi, (feat_idx, col) in enumerate(zip(feature_indices, feature_columns)):
+        pos     = 1 + fi * 2
+        sep_pos = pos + 1
+
+        edges = feature_bins.get(col) if feature_bins else None
+        if edges is not None:
+            raw = chunk_values[:, feat_idx]
+            try:
+                vals = raw.astype(np.float64)
+            except (ValueError, TypeError):
+                vals = np.zeros(n, dtype=np.float64)
+            bin_idx = _hard_bin(vals, edges)
+            input_ids[:, pos] = (bin_idx + BIN_TOKEN_OFFSET).astype(np.int32)
+        else:
+            input_ids[:, pos] = BIN_TOKEN_OFFSET  # bin 0 fallback
+
+        input_ids[:, sep_pos] = SEP_ID
+
+    attention_mask[:, :seq_len] = 1
+
+    if seq_len > max_len:
+        print(f"WARNING: seq_len={seq_len} > max_len={max_len}, sequence will be truncated")
+
+    return input_ids, attention_mask
+
+
+class TokenizedDataset(Dataset):
+    def __init__(self, split_name, training=False):
+        print(f"Loading {split_name} dataset...")
+
+        if self._tokenized_data_exists():
+            print("Loading existing tokenized data...")
+            tokenized_data = self._load_tokenized_data()
+        else:
+            print("Creating new tokenized data...")
+            tokenized_data = self._create_tokenized_data()
+
+        split_data = tokenized_data[split_name]
+        self.labels = split_data['labels']
+        enc = split_data['encodings']
+
+        if isinstance(enc.get('input_ids'), np.ndarray):
+            self.input_ids      = torch.tensor(enc['input_ids'].astype(np.int32),      dtype=torch.long)
+            self.attention_mask = torch.tensor(enc['attention_mask'].astype(np.int32),  dtype=torch.long)
+        else:
+            raise RuntimeError("Stale tokenized data -- delete tokenized_data/*.pkl and retokenize")
+
+        if self.labels:
+            self.labels = torch.tensor(self.labels, dtype=torch.long)
+
+        seq_len = int(self.attention_mask[0].sum().item())
+        n_features = (seq_len - 1) // 2
+        # Positions 1, 3, 5, ..., 2n-1 hold the feature bin tokens
+        self._feat_pos = list(range(1, 1 + n_features * 2, 2))
+
+        # Jitter settings (only active when training=True)
+        self.training = training
+        self._jitter_prob  = getattr(config, 'BIN_JITTER_PROB',  0.3)
+        self._jitter_range = getattr(config, 'BIN_JITTER_RANGE', 2)
+        self._bin_lo = BIN_TOKEN_OFFSET              # 1  ([unused1])
+        self._bin_hi = BIN_TOKEN_OFFSET + N_BINS - 1 # 32 ([unused32])
+
+        print(f"Loaded {split_name} dataset: {len(self.labels)} samples")
+        print(f"Number of classes: {int(torch.unique(self.labels).numel())}")
+        print(f"Sequence length: {self.input_ids.shape[1]}, Bin tokens: {N_BINS}, n_features: {n_features}")
+        if training:
+            print(f"Bin jitter ENABLED: prob={self._jitter_prob}, range=±{self._jitter_range}")
+
+    def _get_script_dir(self):
+        return os.path.dirname(os.path.abspath(__file__))
+
+    def _tokenized_data_exists(self):
+        script_dir = self._get_script_dir()
+        parent_dir = os.path.dirname(script_dir)
+        required_files = [
+            os.path.join(parent_dir, "tokenized_data/train_data.pkl"),
+            os.path.join(parent_dir, "tokenized_data/test_data.pkl"),
+        ]
+        if config.VAL_RATIO > 0.0:
+            required_files.append(os.path.join(parent_dir, "tokenized_data/val_data.pkl"))
+        return all(os.path.exists(f) for f in required_files)
+
+    def _load_tokenized_data(self):
+        script_dir = self._get_script_dir()
+        parent_dir = os.path.dirname(script_dir)
+
+        with open(os.path.join(parent_dir, "tokenized_data/train_data.pkl"), "rb") as f:
+            train_data = pickle.load(f)
+
+        val_data_path = os.path.join(parent_dir, "tokenized_data/val_data.pkl")
+        if os.path.exists(val_data_path) and config.VAL_RATIO > 0.0:
+            with open(val_data_path, "rb") as f:
+                val_data = pickle.load(f)
+        else:
+            val_data = {'labels': [], 'encodings': {
+                'input_ids': np.array([]), 'attention_mask': np.array([])
+            }}
+
+        with open(os.path.join(parent_dir, "tokenized_data/test_data.pkl"), "rb") as f:
+            test_data = pickle.load(f)
+
+        return {'train': train_data, 'val': val_data, 'test': test_data}
+
+    def _create_tokenized_data(self):
+        print("Running bin tokenization pipeline...")
+        script_dir = self._get_script_dir()
+        tokenized_data_dir = os.path.join(os.path.dirname(script_dir), "tokenized_data")
+        os.makedirs(tokenized_data_dir, exist_ok=True)
+
+        if not os.path.exists(config.DATA_PATH):
+            raise FileNotFoundError(f"Data file not found: {config.DATA_PATH}")
+
+        allowed_features = None
+        if getattr(config, 'SYNTHETIC_REFERENCE_CSV', None):
+            _ref = pd.read_csv(config.SYNTHETIC_REFERENCE_CSV, nrows=1)
+            _ref.columns = _ref.columns.str.lower().str.strip()
+            allowed_features = {c for c in _ref.columns if c != 'label'}
+            print(f"Column alignment: restricting to {len(allowed_features)} features")
+
+        _manifest_dataset = getattr(config, "SPLIT_MANIFEST_DATASET", None)
+        _manifest_train_ids = _manifest_val_ids = _manifest_test_ids = None
+        if _manifest_dataset is not None:
+            _p = os.path.abspath(__file__)
+            for _ in range(6):
+                _p = os.path.dirname(_p)
+            _split_src = os.path.join(_p, "_shared_split_src")
+            import sys as _sys
+            if _split_src not in _sys.path:
+                _sys.path.insert(0, _split_src)
+            from split_manifest import load_manifest_ids as _load_manifest_ids
+            _manifest_train_ids = set(_load_manifest_ids(_manifest_dataset, "train").tolist())
+            _manifest_val_ids = set(_load_manifest_ids(_manifest_dataset, "val").tolist())
+            _manifest_test_ids = set(_load_manifest_ids(_manifest_dataset, "test").tolist())
+            print(f"[split_manifest] {_manifest_dataset}: train={len(_manifest_train_ids)} "
+                  f"val={len(_manifest_val_ids)} test={len(_manifest_test_ids)}")
+
+        feature_bins = compute_feature_bins(config.DATA_PATH, tokenized_data_dir, allowed_features,
+                                             allowed_row_ids=_manifest_train_ids)
+
+        chunk_size = getattr(config, 'CHUNK_SIZE', 50_000)
+        max_len = config.MAX_SEQ_LEN
+
+        all_ids    = []
+        all_masks  = []
+        all_labels = []
+
+        for chunk_idx, chunk_df in enumerate(pd.read_csv(config.DATA_PATH, chunksize=chunk_size, low_memory=False)):
+            chunk_df.columns = chunk_df.columns.str.lower().str.strip()
+            if chunk_idx % 20 == 0:
+                print(f"Chunk {chunk_idx + 1}, samples so far: {len(all_labels):,}")
+
+            feature_columns = [c for c in chunk_df.columns
+                               if c != 'label' and (allowed_features is None or c in allowed_features)]
+            feature_indices = [i for i, c in enumerate(chunk_df.columns)
+                               if c != 'label' and (allowed_features is None or c in allowed_features)]
+
+            ids, mask = _build_bin_arrays(
+                chunk_df.values, feature_indices, feature_columns, feature_bins, max_len)
+
+            if chunk_idx == 0:
+                print(f"Sequence structure: [CLS] + {len(feature_columns)} features x (bin+[SEP]) = {1+len(feature_columns)*2} real tokens")
+
+            all_ids.append(ids)
+            all_masks.append(mask)
+            all_labels.extend(chunk_df['label'].tolist())
+
+            del chunk_df
+            gc.collect()
+
+        input_ids_all = np.concatenate(all_ids,   axis=0)
+        masks_all     = np.concatenate(all_masks,  axis=0)
+        del all_ids, all_masks
+        gc.collect()
+
+        print(f"Total samples: {len(all_labels):,}")
+
+        row_id_all = np.arange(len(all_labels))
+
+        if all_labels and isinstance(all_labels[0], str):
+            unique_labels = sorted(set(all_labels))
+            label_to_idx = {lbl: idx for idx, lbl in enumerate(unique_labels)}
+            all_labels = [label_to_idx[lbl] for lbl in all_labels]
+            print(f"Label mapping: {label_to_idx}")
+
+        from collections import Counter
+        label_counts = Counter(all_labels)
+        valid_labels = {lbl for lbl, cnt in label_counts.items() if cnt >= 2}
+        if len(valid_labels) < len(label_counts):
+            mask_valid = np.array([lbl in valid_labels for lbl in all_labels])
+            input_ids_all = input_ids_all[mask_valid]
+            masks_all     = masks_all[mask_valid]
+            row_id_all    = row_id_all[mask_valid]
+            all_labels    = [l for l, m in zip(all_labels, mask_valid) if m]
+
+        unique_remaining = sorted(set(all_labels))
+        remap = {old: new for new, old in enumerate(unique_remaining)}
+        all_labels = [remap[l] for l in all_labels]
+
+        print("Splitting dataset...")
+        idx = np.arange(len(all_labels))
+        if _manifest_dataset is not None:
+            train_idx = idx[np.isin(row_id_all, np.asarray(list(_manifest_train_ids)))]
+            val_idx   = idx[np.isin(row_id_all, np.asarray(list(_manifest_val_ids)))]
+            test_idx  = idx[np.isin(row_id_all, np.asarray(list(_manifest_test_ids)))]
+            print(f"[split_manifest] post-rare-class-filter: train={len(train_idx)} "
+                  f"val={len(val_idx)} test={len(test_idx)}")
+        elif config.VAL_RATIO == 0.0:
+            train_idx, test_idx = train_test_split(idx, test_size=config.TEST_RATIO, random_state=42, stratify=all_labels)
+            val_idx = np.array([], dtype=np.int64)
+        else:
+            train_idx, temp_idx = train_test_split(idx, test_size=config.VAL_RATIO + config.TEST_RATIO, random_state=42, stratify=all_labels)
+            temp_labels = [all_labels[i] for i in temp_idx]
+            val_rel = config.VAL_RATIO / (config.VAL_RATIO + config.TEST_RATIO)
+            val_idx, test_idx = train_test_split(temp_idx, test_size=1 - val_rel, random_state=42, stratify=temp_labels)
+
+        def _make_split(idxs):
+            enc = {
+                'input_ids':      input_ids_all[idxs],
+                'attention_mask': masks_all[idxs],
+            }
+            return {'labels': [all_labels[i] for i in idxs], 'encodings': enc}
+
+        train_data = _make_split(train_idx)
+        val_data   = _make_split(val_idx) if len(val_idx) > 0 else {'labels': [], 'encodings': {
+            'input_ids': np.array([]), 'attention_mask': np.array([])}}
+        test_data  = _make_split(test_idx)
+
+        del input_ids_all, masks_all
+        gc.collect()
+
+        os.makedirs(tokenized_data_dir, exist_ok=True)
+        for name, data in [("train", train_data), ("val", val_data), ("test", test_data)]:
+            with open(os.path.join(tokenized_data_dir, f"{name}_data.pkl"), "wb") as f:
+                pickle.dump(data, f)
+        print("All tokenized data saved.")
+        return {'train': train_data, 'val': val_data, 'test': test_data}
+
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, idx):
+        ids = self.input_ids[idx].clone()
+
+        if self.training and self._jitter_prob > 0:
+            for pos in self._feat_pos:
+                if random.random() < self._jitter_prob:
+                    shift = random.randint(-self._jitter_range, self._jitter_range)
+                    ids[pos] = max(self._bin_lo, min(self._bin_hi, ids[pos].item() + shift))
+
+        return {
+            'input_ids':      ids,
+            'attention_mask': self.attention_mask[idx],
+            'label':          self.labels[idx],
+        }
+
+
+def run_tokenization_separately():
+    print("=" * 80)
+    print("RUNNING BIN TOKENIZATION")
+    print("=" * 80)
+    TokenizedDataset('train')
+    print("Done.")
+
+
+
+# ===================================================================================
+# [extended fix, 2026-11-07] Tokenizer collapse fix.
+# The original _rmt_bin/_hard_bin index BINS (n_bins = len(edges)-1) and clip upper to the
+# same bin, so a feature whose unique quantile edges are [a, b] (n_bins = 1; e.g. a binary
+# flag) maps EVERY value to one token, and values inside the last bin of any feature also
+# collapse. These overrides index EDGES instead: K unique edges -> K anchor tokens
+# (K <= N_BINS + 1 = 33; token ids stay inside the unused-vocabulary range), with linear
+# interpolation between neighbouring edges. Binary flags now map 0 -> token 0, 1 -> token 1.
+# ===================================================================================
+def _rmt_bin(values_arr, edges):
+    edges = np.asarray(edges, dtype=np.float64)
+    K = len(edges)
+    v = np.asarray(values_arr).astype(np.float64)
+    v = np.where(np.isfinite(v), v, edges[0])
+    if K <= 1:
+        z = np.zeros(len(v), dtype=np.int32)
+        return z, z.copy(), np.zeros(len(v), dtype=np.float32)
+    lower = np.clip(np.searchsorted(edges, v, side="right") - 1, 0, K - 1).astype(np.int32)
+    upper = np.minimum(lower + 1, K - 1).astype(np.int32)
+    width = edges[upper] - edges[lower]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        alpha = np.where(width > 0, (v - edges[lower]) / width, 0.0)
+    return lower, upper, np.clip(alpha, 0.0, 1.0).astype(np.float32)
+
+
+def _hard_bin(values_arr, edges):
+    edges = np.asarray(edges, dtype=np.float64)
+    K = len(edges)
+    v = np.asarray(values_arr).astype(np.float64)
+    v = np.where(np.isfinite(v), v, edges[0])
+    if K <= 1:
+        return np.zeros(len(v), dtype=np.int32)
+    return np.clip(np.searchsorted(edges, v, side="right") - 1, 0, K - 1).astype(np.int32)
+
+
+if __name__ == "__main__":
+    run_tokenization_separately()

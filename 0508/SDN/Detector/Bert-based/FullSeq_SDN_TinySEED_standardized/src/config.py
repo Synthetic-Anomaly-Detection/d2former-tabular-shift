@@ -7,12 +7,12 @@ from pathlib import Path
 
 # Candidates (common locations used across the repo)
 _candidates = [
-    Path("${PROJECT_ROOT}/0508/SDN/Detector/Bert-based/data/dataset_sdn.csv"),
-    Path("${PROJECT_ROOT}/0508/SDN/data/dataset_sdn.csv"),
-    # STANDARDIZED PROTOCOL: the two mimer candidates are inaccessible from
-    # [Cluster] (stale [Cluster] paths) -- this is the canonical file
+    Path("/path/to/storage/PythonProject/Adversarial/0508/SDN/Detector/Bert-based/data/dataset_sdn.csv"),
+    Path("/path/to/storage/PythonProject/Adversarial/0508/SDN/data/dataset_sdn.csv"),
+    # STANDARDIZED PROTOCOL: the two external storage candidates are inaccessible from
+    # the cluster (stale the cluster paths) -- this is the canonical file
     # _shared_split_src/split_manifest.py uses.
-    Path("${PROJECT_ROOT}/0508/SDN/data/dataset_sdn.csv"),
+    Path("/path/to/repo/0508/SDN/data/dataset_sdn.csv"),
 ]
 
 # Allow explicit override from environment (useful on cluster)
@@ -33,7 +33,7 @@ ALIGN_WITH_SYNTHETIC_REFERENCE = os.environ.get("SDN_ALIGN_SYNTHETIC_REFERENCE",
 SYNTHETIC_REFERENCE_CSV = (
     os.environ.get(
         "SDN_SYNTHETIC_CSV",
-        "${PROJECT_ROOT}/0508/SDN/Generator/CTGAN/output_ctgan/synthetic_sdn_ctgan.csv",
+        "/path/to/storage/PythonProject/Adversarial/0508/SDN/Generator/CTGAN/output_ctgan/synthetic_sdn_ctgan.csv",
     )
     if ALIGN_WITH_SYNTHETIC_REFERENCE
     else None
