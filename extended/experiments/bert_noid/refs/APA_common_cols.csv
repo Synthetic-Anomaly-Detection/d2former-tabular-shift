@@ -1,0 +1,1 @@
+tcp.srcport,tcp.dstport,ip.proto,frame.len,tcp.flags.syn,tcp.flags.reset,tcp.flags.push,tcp.flags.ack,ip.flags.mf,ip.flags.df,ip.flags.rb,tcp.seq,tcp.ack,packets,bytes,tx packets,tx bytes,rx packets,rx bytes,label

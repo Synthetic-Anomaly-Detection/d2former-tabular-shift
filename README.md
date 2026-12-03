@@ -20,6 +20,7 @@ synthetic dataset is a valid test set. The code for each part of the analysis is
 | Cross-generator provenance filtering | `core/pilot_shared/`, `extended/fix_generation/pilot/` |
 | Detector transfer (TRTR/TRTS) and rankings | `core/_shared_detector_src/`, `extended/fix_generation/` |
 | Per-sample normalization and D2Former ablation | `extended/experiments/featnorm_mechanism/`, `extended/ablation/`, `extended/experiments/ablation_seeds/` |
+| DistilBERT and TinySEED on the features shared by all generators | `extended/experiments/bert_noid/` |
 | Official TabSyn and TabDDPM code as a reference | `extended/experiments/official_gen/` |
 
 ## Repository structure
